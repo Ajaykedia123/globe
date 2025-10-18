@@ -1,44 +1,71 @@
 .sphere-container {
-  perspective: 1000px;
-  width: 600px;
-  height: 600px;
+  perspective: 1200px;
+  width: 700px;
+  height: 700px;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+}
+
+.sphere-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sphere-wrapper.inside {
+  transform: scale(2.5);
+  cursor: default;
 }
 
 .sphere {
   width: 100%;
   height: 100%;
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -50%;
+  margin-top: -50%;
   transform-style: preserve-3d;
-  transition: transform 0.1s linear;
+  transition: transform 0.05s linear;
 }
 
 .sphere-item {
   position: absolute;
   left: 50%;
   top: 50%;
-  margin-left: -40px;
-  margin-top: -40px;
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
+  margin-left: -45px;
+  margin-top: -45px;
   transform-style: preserve-3d;
+  transition: all 0.3s ease;
+}
+
+.sphere-wrapper.inside .sphere-item {
+  width: 120px;
+  height: 120px;
+  margin-left: -60px;
+  margin-top: -60px;
 }
 
 .sphere-item-inner {
   width: 100%;
   height: 100%;
   background: white;
-  border-radius: 2px;
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   transition: all 0.3s ease;
+  backface-visibility: hidden;
 }
 
 .sphere-item-inner:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transform: scale(1.1);
 }
 
 .sphere-image {
@@ -46,32 +73,82 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
+}
+
+.exit-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 12px 24px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.exit-button:hover {
+  background: #f5f5f5;
+  transform: translateX(-2px);
+}
+
+.project-info {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 16px 32px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.project-info h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
 @media (max-width: 768px) {
   .sphere-container {
-    width: 400px;
-    height: 400px;
+    width: 500px;
+    height: 500px;
   }
 
   .sphere-item {
-    margin-left: -30px;
-    margin-top: -30px;
-    width: 60px;
-    height: 60px;
+    width: 70px;
+    height: 70px;
+    margin-left: -35px;
+    margin-top: -35px;
+  }
+
+  .sphere-wrapper.inside {
+    transform: scale(2);
   }
 }
 
 @media (max-width: 480px) {
   .sphere-container {
-    width: 320px;
-    height: 320px;
+    width: 350px;
+    height: 350px;
   }
 
   .sphere-item {
-    margin-left: -25px;
-    margin-top: -25px;
-    width: 50px;
-    height: 50px;
+    width: 55px;
+    height: 55px;
+    margin-left: -27.5px;
+    margin-top: -27.5px;
+  }
+
+  .sphere-wrapper.inside {
+    transform: scale(1.8);
   }
 }
