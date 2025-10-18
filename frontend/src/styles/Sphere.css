@@ -57,8 +57,12 @@
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  backface-visibility: visible;
+  backface-visibility: hidden;
   border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.inside-view .sphere-item-inner {
+  backface-visibility: hidden;
 }
 
 .sphere-item:hover .sphere-item-inner {
@@ -75,7 +79,7 @@
   pointer-events: none;
 }
 
-.join-button {
+.join-button-inside {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -91,13 +95,25 @@
   font-size: 18px;
   font-weight: 500;
   cursor: pointer;
-  z-index: 50;
+  z-index: 150;
   transition: all 0.3s ease;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  pointer-events: none;
+  pointer-events: all;
+  animation: fadeIn 0.5s ease 0.8s both;
 }
 
-.join-button:hover {
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.join-button-inside:hover {
   background: #222;
   transform: translate(-50%, -50%) scale(1.05);
 }
@@ -215,7 +231,7 @@
     margin-top: -27.5px;
   }
 
-  .join-button {
+  .join-button-inside {
     width: 90px;
     height: 90px;
     font-size: 16px;
@@ -248,7 +264,7 @@
     margin-top: -22.5px;
   }
 
-  .join-button {
+  .join-button-inside {
     width: 80px;
     height: 80px;
     font-size: 14px;

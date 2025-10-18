@@ -72,14 +72,15 @@ const Sphere = () => {
   };
 
   const handleItemClick = (e, project) => {
-    e.stopPropagation();
-    setSelectedProject(project);
+    if (isInside) {
+      e.stopPropagation();
+      setSelectedProject(project);
+    }
   };
 
   const handleSphereClick = () => {
-    setIsInside(!isInside);
-    if (isInside) {
-      setSelectedProject(null);
+    if (!isInside) {
+      setIsInside(true);
     }
   };
 
@@ -104,8 +105,8 @@ const Sphere = () => {
           {createSphereItems()}
         </div>
         
-        {!isInside && (
-          <div className="join-button">
+        {isInside && (
+          <div className="join-button-inside">
             Join
           </div>
         )}
