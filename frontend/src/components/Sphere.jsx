@@ -11,14 +11,10 @@ const Sphere = () => {
   useEffect(() => {
     let animationId;
     let currentY = 0;
-    let currentX = 0;
 
     const animate = () => {
-      if (!isInside) {
-        currentY += 0.15;
-        currentX = Math.sin(currentY * 0.01) * 10;
-        setRotation({ x: currentX, y: currentY });
-      }
+      currentY += 0.2;
+      setRotation({ x: -15, y: currentY });
       animationId = requestAnimationFrame(animate);
     };
 
@@ -29,14 +25,14 @@ const Sphere = () => {
         cancelAnimationFrame(animationId);
       }
     };
-  }, [isInside]);
+  }, []);
 
   const createSphereItems = () => {
     const items = [];
-    const radius = isInside ? 400 : 300;
+    const radius = 250;
     const total = mockProjects.length;
 
-    // Using Fibonacci sphere algorithm for better distribution
+    // Using Fibonacci sphere algorithm for uniform distribution
     const goldenRatio = (1 + Math.sqrt(5)) / 2;
     const angleIncrement = Math.PI * 2 * goldenRatio;
 
@@ -49,7 +45,6 @@ const Sphere = () => {
       const y = radius * Math.sin(inclination) * Math.sin(azimuth);
       const z = radius * Math.cos(inclination);
 
-      // Calculate rotation for the item to face outward
       const rotateY = (Math.atan2(x, z) * 180) / Math.PI;
       const rotateX = (Math.asin(y / radius) * 180) / Math.PI;
 
@@ -60,7 +55,7 @@ const Sphere = () => {
           style={{
             transform: `translate3d(0, 0, 0) rotateY(${rotateY}deg) rotateX(${-rotateX}deg) translateZ(${radius}px)`,
           }}
-          onClick={() => handleItemClick(mockProjects[i])}
+          onClick={(e) => handleItemClick(e, mockProjects[i])}
         >
           <div className="sphere-item-inner">
             <img 
@@ -76,27 +71,27 @@ const Sphere = () => {
     return items;
   };
 
-  const handleItemClick = (project) => {
+  const handleItemClick = (e, project) => {
+    e.stopPropagation();
     setSelectedProject(project);
-    setIsInside(true);
   };
 
   const handleSphereClick = () => {
-    if (!isInside) {
-      setIsInside(true);
+    setIsInside(!isInside);
+    if (isInside) {
+      setSelectedProject(null);
     }
   };
 
-  const handleExitClick = (e) => {
-    e.stopPropagation();
+  const handleOverlayClick = () => {
     setIsInside(false);
     setSelectedProject(null);
   };
 
   return (
-    <div className="sphere-container">
-      <div
-        className={`sphere-wrapper ${isInside ? 'inside' : ''}`}
+    <>
+      <div 
+        className={`sphere-container ${isInside ? 'inside-view' : ''}`}
         onClick={handleSphereClick}
       >
         <div
@@ -108,20 +103,29 @@ const Sphere = () => {
         >
           {createSphereItems()}
         </div>
+        
+        {!isInside && (
+          <div className="join-button">
+            Join
+          </div>
+        )}
       </div>
-      
+
       {isInside && (
-        <button className="exit-button" onClick={handleExitClick}>
-          ← Back
-        </button>
+        <div className="overlay-bg" onClick={handleOverlayClick}>
+          <div className="overlay-text">Click anywhere to exit</div>
+        </div>
       )}
 
       {selectedProject && isInside && (
-        <div className="project-info">
+        <div className="project-detail-card" onClick={(e) => e.stopPropagation()}>
+          <button className="close-card" onClick={() => setSelectedProject(null)}>×</button>
+          <img src={selectedProject.image} alt={selectedProject.title} />
           <h3>{selectedProject.title}</h3>
+          <p>View project details</p>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

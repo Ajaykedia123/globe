@@ -1,34 +1,31 @@
 .sphere-container {
-  perspective: 1200px;
-  width: 700px;
+  perspective: 800px;
+  width: 100%;
   height: 700px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-}
-
-.sphere-wrapper {
-  width: 100%;
-  height: 100%;
-  position: relative;
   cursor: pointer;
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.sphere-wrapper.inside {
-  transform: scale(2.5);
-  cursor: default;
+.sphere-container.inside-view {
+  perspective: 2000px;
+  transform: scale(3.5);
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  background: #f5f5f5;
 }
 
 .sphere {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin-left: -50%;
-  margin-top: -50%;
+  width: 600px;
+  height: 600px;
+  position: relative;
   transform-style: preserve-3d;
   transition: transform 0.05s linear;
 }
@@ -37,35 +34,37 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 90px;
-  height: 90px;
-  margin-left: -45px;
-  margin-top: -45px;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  margin-top: -35px;
   transform-style: preserve-3d;
   transition: all 0.3s ease;
 }
 
-.sphere-wrapper.inside .sphere-item {
-  width: 120px;
-  height: 120px;
-  margin-left: -60px;
-  margin-top: -60px;
+.inside-view .sphere-item {
+  width: 85px;
+  height: 85px;
+  margin-left: -42.5px;
+  margin-top: -42.5px;
 }
 
 .sphere-item-inner {
   width: 100%;
   height: 100%;
   background: white;
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   transition: all 0.3s ease;
-  backface-visibility: hidden;
+  backface-visibility: visible;
+  border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
-.sphere-item-inner:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transform: scale(1.1);
+.sphere-item:hover .sphere-item-inner {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transform: scale(1.08);
+  z-index: 10;
 }
 
 .sphere-image {
@@ -76,69 +75,137 @@
   pointer-events: none;
 }
 
-.exit-button {
+.join-button {
   position: absolute;
-  top: 20px;
-  left: 20px;
-  padding: 12px 24px;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 14px;
-  color: #333;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: black;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 500;
   cursor: pointer;
-  z-index: 1000;
+  z-index: 50;
   transition: all 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  pointer-events: none;
+}
+
+.join-button:hover {
+  background: #222;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.overlay-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(245, 245, 245, 0.95);
+  z-index: 99;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 40px;
+}
+
+.overlay-text {
+  font-size: 14px;
+  color: #999;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
-.exit-button:hover {
-  background: #f5f5f5;
-  transform: translateX(-2px);
-}
-
-.project-info {
-  position: absolute;
-  bottom: 40px;
+.project-detail-card {
+  position: fixed;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   background: white;
-  padding: 16px 32px;
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  z-index: 200;
+  min-width: 400px;
+  max-width: 500px;
+  overflow: hidden;
+  animation: slideIn 0.3s ease;
 }
 
-.project-info h3 {
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.project-detail-card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.project-detail-card h3 {
+  padding: 20px 24px 8px;
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 500;
   color: #333;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 }
 
+.project-detail-card p {
+  padding: 0 24px 24px;
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.close-card {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: white;
+  border: none;
+  font-size: 24px;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.close-card:hover {
+  background: #f5f5f5;
+  transform: scale(1.1);
+}
+
 @media (max-width: 768px) {
   .sphere-container {
-    width: 500px;
     height: 500px;
   }
 
-  .sphere-item {
-    width: 70px;
-    height: 70px;
-    margin-left: -35px;
-    margin-top: -35px;
-  }
-
-  .sphere-wrapper.inside {
-    transform: scale(2);
-  }
-}
-
-@media (max-width: 480px) {
-  .sphere-container {
-    width: 350px;
-    height: 350px;
+  .sphere {
+    width: 400px;
+    height: 400px;
   }
 
   .sphere-item {
@@ -148,7 +215,42 @@
     margin-top: -27.5px;
   }
 
-  .sphere-wrapper.inside {
-    transform: scale(1.8);
+  .join-button {
+    width: 90px;
+    height: 90px;
+    font-size: 16px;
+  }
+
+  .sphere-container.inside-view {
+    transform: scale(2.5);
+  }
+
+  .project-detail-card {
+    min-width: 90vw;
+    max-width: 90vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .sphere-container {
+    height: 400px;
+  }
+
+  .sphere {
+    width: 320px;
+    height: 320px;
+  }
+
+  .sphere-item {
+    width: 45px;
+    height: 45px;
+    margin-left: -22.5px;
+    margin-top: -22.5px;
+  }
+
+  .join-button {
+    width: 80px;
+    height: 80px;
+    font-size: 14px;
   }
 }
