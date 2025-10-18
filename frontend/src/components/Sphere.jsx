@@ -7,14 +7,30 @@ const Sphere = () => {
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [isInside, setIsInside] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [manualRotation, setManualRotation] = useState({ x: 0, y: 0 });
+  const lastInteractionTime = useRef(Date.now());
 
   useEffect(() => {
     let animationId;
     let currentY = 0;
 
     const animate = () => {
-      currentY += 0.2;
-      setRotation({ x: -15, y: currentY });
+      const now = Date.now();
+      const timeSinceInteraction = now - lastInteractionTime.current;
+      
+      if (!isDragging && timeSinceInteraction > 100) {
+        if (isInside) {
+          // Reverse rotation when inside (right to left)
+          currentY -= 0.2;
+          setRotation({ x: manualRotation.x, y: currentY + manualRotation.y });
+        } else {
+          // Normal rotation outside (left to right)
+          currentY += 0.2;
+          setRotation({ x: -15, y: currentY });
+        }
+      }
       animationId = requestAnimationFrame(animate);
     };
 
@@ -25,7 +41,52 @@ const Sphere = () => {
         cancelAnimationFrame(animationId);
       }
     };
-  }, []);
+  }, [isInside, isDragging, manualRotation]);
+
+  const handleMouseDown = (e) => {
+    if (isInside) {
+      setIsDragging(true);
+      setDragStart({
+        x: e.clientX,
+        y: e.clientY,
+      });
+      lastInteractionTime.current = Date.now();
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    if (isDragging && isInside) {
+      const deltaX = e.clientX - dragStart.x;
+      const deltaY = e.clientY - dragStart.y;
+
+      setManualRotation(prev => ({
+        x: prev.x + deltaY * 0.3,
+        y: prev.y + deltaX * 0.3,
+      }));
+
+      setDragStart({
+        x: e.clientX,
+        y: e.clientY,
+      });
+
+      lastInteractionTime.current = Date.now();
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isInside) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isInside, isDragging, dragStart]);
 
   const createSphereItems = () => {
     const items = [];
@@ -81,12 +142,14 @@ const Sphere = () => {
   const handleSphereClick = () => {
     if (!isInside) {
       setIsInside(true);
+      setManualRotation({ x: -15, y: 0 });
     }
   };
 
   const handleOverlayClick = () => {
     setIsInside(false);
     setSelectedProject(null);
+    setManualRotation({ x: 0, y: 0 });
   };
 
   return (
@@ -94,6 +157,8 @@ const Sphere = () => {
       <div 
         className={`sphere-container ${isInside ? 'inside-view' : ''}`}
         onClick={handleSphereClick}
+        onMouseDown={handleMouseDown}
+        style={{ cursor: isInside ? (isDragging ? 'grabbing' : 'grab') : 'pointer' }}
       >
         <div
           ref={sphereRef}
@@ -106,7 +171,7 @@ const Sphere = () => {
         </div>
         
         {isInside && (
-          <div className="join-button-inside">
+          <div className="join-button-inside" onClick={(e) => e.stopPropagation()}>
             Join
           </div>
         )}
@@ -114,7 +179,9 @@ const Sphere = () => {
 
       {isInside && (
         <div className="overlay-bg" onClick={handleOverlayClick}>
-          <div className="overlay-text">Click anywhere to exit</div>
+          <div className="overlay-text">
+            {isDragging ? 'Drag to rotate' : 'Click anywhere to exit'}
+          </div>
         </div>
       )}
 
